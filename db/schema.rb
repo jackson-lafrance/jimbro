@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_011916) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_012649) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -20,6 +20,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_011916) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["email"], name: "index_admins_on_email", unique: true
+  end
+
+  create_table "availability_windows", force: :cascade do |t|
+    t.datetime "starts_at"
+    t.datetime "ends_at"
+    t.bigint "trainer_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["trainer_id"], name: "index_availability_windows_on_trainer_id"
   end
 
   create_table "members", force: :cascade do |t|
@@ -36,6 +45,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_011916) do
     t.index ["email"], name: "index_members_on_email", unique: true
   end
 
+  create_table "rooms", force: :cascade do |t|
+    t.string "name"
+    t.integer "capacity"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
   create_table "trainers", force: :cascade do |t|
     t.string "email", null: false
     t.string "password_digest"
@@ -44,4 +60,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_011916) do
     t.datetime "updated_at", null: false
     t.index ["email"], name: "index_trainers_on_email", unique: true
   end
+
+  add_foreign_key "availability_windows", "trainers"
 end
