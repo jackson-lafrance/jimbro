@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_013733) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_022214) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -57,13 +57,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_013733) do
 
   create_table "sessions", force: :cascade do |t|
     t.integer "capacity"
-    t.string "genre"
+    t.string "genre", null: false
     t.string "name"
     t.bigint "admin_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["admin_id"], name: "index_sessions_on_admin_id"
     t.check_constraint "capacity > 0", name: "sessions_positive_capacity"
+    t.check_constraint "genre::text = ANY (ARRAY['personal'::character varying, 'group'::character varying]::text[])", name: "sessions_valid_genre"
   end
 
   create_table "trainers", force: :cascade do |t|
