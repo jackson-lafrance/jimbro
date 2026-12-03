@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_012649) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_012908) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -50,6 +50,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_012649) do
     t.integer "capacity"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_rooms_on_name", unique: true
+  end
+
+  create_table "sessions", force: :cascade do |t|
+    t.integer "capacity"
+    t.string "type"
+    t.string "name"
+    t.bigint "admin_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["admin_id"], name: "index_sessions_on_admin_id"
   end
 
   create_table "trainers", force: :cascade do |t|
@@ -62,4 +73,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_012649) do
   end
 
   add_foreign_key "availability_windows", "trainers"
+  add_foreign_key "sessions", "admins"
 end
