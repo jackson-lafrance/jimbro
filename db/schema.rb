@@ -10,12 +10,12 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_012908) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_013733) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
   create_table "admins", force: :cascade do |t|
-    t.string "email"
+    t.string "email", null: false
     t.string "password_digest", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -23,12 +23,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_012908) do
   end
 
   create_table "availability_windows", force: :cascade do |t|
-    t.datetime "starts_at"
-    t.datetime "ends_at"
+    t.datetime "starts_at", null: false
+    t.datetime "ends_at", null: false
     t.bigint "trainer_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["trainer_id"], name: "index_availability_windows_on_trainer_id"
+    t.check_constraint "ends_at > starts_at", name: "availability_windows_valid_interval"
   end
 
   create_table "members", force: :cascade do |t|
@@ -47,25 +48,27 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_012908) do
 
   create_table "rooms", force: :cascade do |t|
     t.string "name"
-    t.integer "capacity"
+    t.integer "capacity", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["name"], name: "index_rooms_on_name", unique: true
+    t.check_constraint "capacity > 0", name: "rooms_positive_capacity"
   end
 
   create_table "sessions", force: :cascade do |t|
     t.integer "capacity"
-    t.string "type"
+    t.string "genre"
     t.string "name"
     t.bigint "admin_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["admin_id"], name: "index_sessions_on_admin_id"
+    t.check_constraint "capacity > 0", name: "sessions_positive_capacity"
   end
 
   create_table "trainers", force: :cascade do |t|
     t.string "email", null: false
-    t.string "password_digest"
+    t.string "password_digest", null: false
     t.string "name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
