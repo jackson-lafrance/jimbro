@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_022214) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_215021) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -46,8 +46,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_022214) do
     t.index ["email"], name: "index_members_on_email", unique: true
   end
 
+  create_table "room_bookings", force: :cascade do |t|
+    t.datetime "starts_at"
+    t.datetime "ends_at"
+    t.bigint "room_id", null: false
+    t.bigint "session_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["room_id"], name: "index_room_bookings_on_room_id"
+    t.index ["session_id"], name: "index_room_bookings_on_session_id"
+  end
+
   create_table "rooms", force: :cascade do |t|
-    t.string "name"
+    t.string "name", null: false
     t.integer "capacity", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -73,9 +84,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_022214) do
     t.string "name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "session_id"
     t.index ["email"], name: "index_trainers_on_email", unique: true
+    t.index ["session_id"], name: "index_trainers_on_session_id"
   end
 
   add_foreign_key "availability_windows", "trainers"
+  add_foreign_key "room_bookings", "rooms"
+  add_foreign_key "room_bookings", "sessions"
   add_foreign_key "sessions", "admins"
+  add_foreign_key "trainers", "sessions"
 end
