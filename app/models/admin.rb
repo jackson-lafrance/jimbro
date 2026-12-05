@@ -3,5 +3,5 @@ class Admin < ApplicationRecord
 
   has_many :sessions
 
-  validates :email, uniqueness: { case_sensitive: false }
+  validates :email, presence: true, uniqueness: { case_sensitive: false }
 end
