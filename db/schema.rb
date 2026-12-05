@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_020421) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_021230) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -46,18 +46,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_020421) do
     t.index ["email"], name: "index_members_on_email", unique: true
   end
 
-  create_table "room_bookings", force: :cascade do |t|
-    t.datetime "starts_at"
-    t.datetime "ends_at"
-    t.bigint "room_id", null: false
-    t.bigint "session_id", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["room_id"], name: "index_room_bookings_on_room_id"
-    t.index ["session_id"], name: "index_room_bookings_on_session_id", unique: true
-    t.check_constraint "ends_at > starts_at", name: "room_bookings_valid_interval"
-  end
-
   create_table "rooms", force: :cascade do |t|
     t.string "name", null: false
     t.integer "capacity", null: false
@@ -85,9 +73,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_020421) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "trainer_id", null: false
+    t.bigint "room_id", null: false
+    t.datetime "starts_at", null: false
+    t.datetime "ends_at", null: false
     t.index ["admin_id"], name: "index_sessions_on_admin_id"
+    t.index ["room_id"], name: "index_sessions_on_room_id"
     t.index ["trainer_id"], name: "index_sessions_on_trainer_id"
     t.check_constraint "capacity > 0", name: "sessions_positive_capacity"
+    t.check_constraint "ends_at > starts_at", name: "sessions_valid_interval"
     t.check_constraint "genre::text = ANY (ARRAY['personal'::character varying, 'group'::character varying]::text[])", name: "sessions_valid_genre"
   end
 
@@ -101,10 +94,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_020421) do
   end
 
   add_foreign_key "availability_windows", "trainers"
-  add_foreign_key "room_bookings", "rooms"
-  add_foreign_key "room_bookings", "sessions"
   add_foreign_key "session_attendances", "members"
   add_foreign_key "session_attendances", "sessions"
   add_foreign_key "sessions", "admins"
+  add_foreign_key "sessions", "rooms"
   add_foreign_key "sessions", "trainers"
 end
