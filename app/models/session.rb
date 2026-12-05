@@ -51,17 +51,17 @@ class Session < ApplicationRecord
 
     windows = trainer.availabilityWindows
     windows.each do |win|
-      return if win.start_at <= start_at && win.end_at >= end_at
+      return if win.starts_at <= starts_at && win.ends_at >= ends_at
     end
 
     errors.add(:starts_at, "trainer must be available")
   end
 
-  def save_with_room_and_trainer_lock!(edits = {})
+  def save_with_room_and_trainer_lock!
+    raise ArgumentError, "Only new sessions can be saved with this method" unless new_record?
+
     room.with_lock do
-        trainer.with_lock do
-        reload if persisted?
-        assign_attributes(edits)
+      trainer.with_lock do
         save!
       end
     end

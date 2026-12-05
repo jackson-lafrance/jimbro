@@ -19,10 +19,10 @@ class AvailabilityWindow < ApplicationRecord
     end
   end
 
-  def save_with_trainer_lock!(edits = {})
+  def save_with_trainer_lock!
+    raise ArgumentError, "Only new availability windows can be saved with this method" unless new_record?
+
     trainer.with_lock do
-      reload if persisted?
-      assign_attributes(edits)
       save!
     end
   end
