@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_021230) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_022836) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -68,7 +68,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_021230) do
   create_table "sessions", force: :cascade do |t|
     t.integer "capacity", null: false
     t.string "genre", null: false
-    t.string "name"
+    t.string "name", null: false
     t.bigint "admin_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -87,7 +87,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_021230) do
   create_table "trainers", force: :cascade do |t|
     t.string "email", null: false
     t.string "password_digest", null: false
-    t.string "name"
+    t.string "name", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["email"], name: "index_trainers_on_email", unique: true
