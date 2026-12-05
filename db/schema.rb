@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_215734) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_020421) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -54,7 +54,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_215734) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["room_id"], name: "index_room_bookings_on_room_id"
-    t.index ["session_id"], name: "index_room_bookings_on_session_id"
+    t.index ["session_id"], name: "index_room_bookings_on_session_id", unique: true
+    t.check_constraint "ends_at > starts_at", name: "room_bookings_valid_interval"
   end
 
   create_table "rooms", force: :cascade do |t|
@@ -67,22 +68,25 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_215734) do
   end
 
   create_table "session_attendances", force: :cascade do |t|
-    t.bigint "sessions_id", null: false
-    t.bigint "members_id", null: false
+    t.bigint "session_id", null: false
+    t.bigint "member_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["members_id"], name: "index_session_attendances_on_members_id"
-    t.index ["sessions_id"], name: "index_session_attendances_on_sessions_id"
+    t.index ["member_id", "session_id"], name: "index_session_attendances_on_member_id_and_session_id", unique: true
+    t.index ["member_id"], name: "index_session_attendances_on_member_id"
+    t.index ["session_id"], name: "index_session_attendances_on_session_id"
   end
 
   create_table "sessions", force: :cascade do |t|
-    t.integer "capacity"
+    t.integer "capacity", null: false
     t.string "genre", null: false
     t.string "name"
     t.bigint "admin_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "trainer_id", null: false
     t.index ["admin_id"], name: "index_sessions_on_admin_id"
+    t.index ["trainer_id"], name: "index_sessions_on_trainer_id"
     t.check_constraint "capacity > 0", name: "sessions_positive_capacity"
     t.check_constraint "genre::text = ANY (ARRAY['personal'::character varying, 'group'::character varying]::text[])", name: "sessions_valid_genre"
   end
@@ -93,16 +97,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_215734) do
     t.string "name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.bigint "session_id"
     t.index ["email"], name: "index_trainers_on_email", unique: true
-    t.index ["session_id"], name: "index_trainers_on_session_id"
   end
 
   add_foreign_key "availability_windows", "trainers"
   add_foreign_key "room_bookings", "rooms"
   add_foreign_key "room_bookings", "sessions"
-  add_foreign_key "session_attendances", "members", column: "members_id"
-  add_foreign_key "session_attendances", "sessions", column: "sessions_id"
+  add_foreign_key "session_attendances", "members"
+  add_foreign_key "session_attendances", "sessions"
   add_foreign_key "sessions", "admins"
-  add_foreign_key "trainers", "sessions"
+  add_foreign_key "sessions", "trainers"
 end
