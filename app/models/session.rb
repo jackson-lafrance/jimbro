@@ -2,6 +2,10 @@ class Session < ApplicationRecord
   belongs_to :admin
   belongs_to :trainer
 
+  has_many :room_bookings
+  has_many :session_attendances
+
+  has_many :members, through: :session_attendances
   has_one :room, through: :room_bookings
 
   validates :capacity, numericality: { greater_than: 0 }

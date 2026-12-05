@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_215021) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_215734) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -66,6 +66,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_215021) do
     t.check_constraint "capacity > 0", name: "rooms_positive_capacity"
   end
 
+  create_table "session_attendances", force: :cascade do |t|
+    t.bigint "sessions_id", null: false
+    t.bigint "members_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["members_id"], name: "index_session_attendances_on_members_id"
+    t.index ["sessions_id"], name: "index_session_attendances_on_sessions_id"
+  end
+
   create_table "sessions", force: :cascade do |t|
     t.integer "capacity"
     t.string "genre", null: false
@@ -92,6 +101,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_215021) do
   add_foreign_key "availability_windows", "trainers"
   add_foreign_key "room_bookings", "rooms"
   add_foreign_key "room_bookings", "sessions"
+  add_foreign_key "session_attendances", "members", column: "members_id"
+  add_foreign_key "session_attendances", "sessions", column: "sessions_id"
   add_foreign_key "sessions", "admins"
   add_foreign_key "trainers", "sessions"
 end
