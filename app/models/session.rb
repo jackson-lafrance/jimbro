@@ -14,6 +14,8 @@ class Session < ApplicationRecord
   validate :genre_must_be_valid
   validate :capacity_must_be_less_than_or_equal_to_room_capacity
   validate :ends_at_must_be_after_starts_at
+  validate :trainer_must_be_available
+  validate :session_cannot_overlap_with_other_sessions
 
   def genre_must_be_valid
     errors.add(:genre, "Genre must be in `personal` or `group`") unless !genre || genre == "personal" || genre == "group"
@@ -29,5 +31,39 @@ class Session < ApplicationRecord
     return if starts_at.nil? || ends_at.nil?
 
     errors.add(:ends_at, "must be after starts at") if ends_at <= starts_at
+  end
+
+  def session_cannot_overlap_with_other_sessions
+    return if room.nil? || starts_at.nil? || ends_at.nil? || trainer.nil?
+    others = room.sessions.where.not(id: id)
+    others.each do |sesh|
+      errors.add(:starts_at, "can't overlap with another session on a room") if starts_at < sesh.ends_at and sesh.starts_at < ends_at
+    end
+
+    others = trainer.sessions.where.not(id: id)
+    others.each do |sesh|
+      errors.add(:starts_at, "can't overlap with another session on a trainer") if starts_at < sesh.ends_at and sesh.starts_at < ends_at
+    end
+  end
+
+  def trainer_must_be_available
+    return if trainer.nil? || starts_at.nil? || ends_at.nil?
+
+    windows = trainer.availabilityWindows
+    windows.each do |win|
+      return if win.start_at <= start_at && win.end_at >= end_at
+    end
+
+    errors.add(:starts_at, "trainer must be available")
+  end
+
+  def save_with_room_and_trainer_lock!(edits = {})
+    room.with_lock do
+        trainer.with_lock do
+        reload if persisted?
+        assign_attributes(edits)
+        save!
+      end
+    end
   end
 end
