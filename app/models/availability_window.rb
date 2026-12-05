@@ -5,6 +5,7 @@ class AvailabilityWindow < ApplicationRecord
   validates :ends_at, presence: true
 
   validate :starts_at_cannot_be_greater_than_ends_at
+  validate :window_must_be_in_the_future
   validate :window_cannot_overlap_with_other_windows
 
   def starts_at_cannot_be_greater_than_ends_at
@@ -19,11 +20,35 @@ class AvailabilityWindow < ApplicationRecord
     end
   end
 
+  def window_must_be_in_the_future
+    errors.add(:starts_at, "availability cant be in the past") if starts_at < Time.current
+  end
+
   def save_with_trainer_lock!
     raise ArgumentError, "Only new availability windows can be saved with this method" unless new_record?
 
     trainer.with_lock do
       save!
+    end
+  end
+
+  def try_delete_with_trainer_lock
+    trainer.with_lock do
+      if starts_at <= Time.current
+        message = "Cant delete availability thats already started"
+        errors.add(:base, message)
+        raise ActiveRecord::RecordNotDestroyed.new(message, self)
+      end
+
+      trainer.sessions.each do |sesh|
+        if starts_at < sesh.ends_at && sesh.starts_at < ends_at
+          message = "Cant delete availability that contains a session"
+          errors.add(:base, message)
+          raise ActiveRecord::RecordNotDestroyed.new(message, self)
+        end
+      end
+
+      destroy
     end
   end
 end

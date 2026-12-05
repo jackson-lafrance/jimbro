@@ -14,8 +14,10 @@ class Session < ApplicationRecord
   validate :genre_must_be_valid
   validate :capacity_must_be_less_than_or_equal_to_room_capacity
   validate :ends_at_must_be_after_starts_at
+  validate :session_must_be_in_the_future
   validate :trainer_must_be_available
   validate :session_cannot_overlap_with_other_sessions
+  validate :personal_training_must_have_one_capacity
 
   def genre_must_be_valid
     errors.add(:genre, "Genre must be in `personal` or `group`") unless !genre || genre == "personal" || genre == "group"
@@ -31,6 +33,10 @@ class Session < ApplicationRecord
     return if starts_at.nil? || ends_at.nil?
 
     errors.add(:ends_at, "must be after starts at") if ends_at <= starts_at
+  end
+
+  def session_must_be_in_the_future
+    errors.add(:starts_at, "session cant be in the past") if starts_at < Time.current
   end
 
   def session_cannot_overlap_with_other_sessions
@@ -55,6 +61,10 @@ class Session < ApplicationRecord
     end
 
     errors.add(:starts_at, "trainer must be available")
+  end
+
+  def personal_training_must_have_one_capacity
+    errors.add(:capacity, "cant create a personal training session with more than 1 capacity") if genre == "personal" && capacity != 1
   end
 
   def save_with_room_and_trainer_lock!
