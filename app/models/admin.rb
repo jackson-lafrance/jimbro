@@ -3,5 +3,6 @@ class Admin < ApplicationRecord
 
   has_many :sessions
 
-  validates :email, presence: true, uniqueness: { case_sensitive: false }
+  validates :email, presence: true, uniqueness: { case_sensitive: false },
+    format: { with: URI::MailTo::EMAIL_REGEXP }
 end
