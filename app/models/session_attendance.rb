@@ -6,6 +6,23 @@ class SessionAttendance < ApplicationRecord
   validate :session_must_not_be_full
   validate :session_must_not_overlap
 
+  def save_with_session_lock
+    raise ArgumentError, "Only new attendances can be saved with this method" unless new_record?
+
+    if session.nil? || member.nil?
+      valid?
+      raise ActiveRecord::RecordInvalid.new(self)
+    end
+
+    session.with_lock do
+      member.with_lock do
+        save!
+      end
+    end
+  end
+
+  private
+
   def session_must_not_be_full
     return if session.nil?
 
@@ -26,20 +43,5 @@ class SessionAttendance < ApplicationRecord
     return if session.nil?
 
     errors.add(:session, "members cant attend a session in the past") if session.starts_at < Time.current
-  end
-
-  def save_with_session_lock
-    raise ArgumentError, "Only new attendances can be saved with this method" unless new_record?
-
-    if session.nil? || member.nil?
-      valid?
-      raise ActiveRecord::RecordInvalid.new(self)
-    end
-
-    session.with_lock do
-      member.with_lock do
-        save!
-      end
-    end
   end
 end

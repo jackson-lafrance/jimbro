@@ -19,6 +19,23 @@ class Session < ApplicationRecord
   validate :session_cannot_overlap_with_other_sessions
   validate :personal_training_must_have_one_capacity
 
+  def save_with_room_and_trainer_lock!
+    raise ArgumentError, "Only new sessions can be saved with this method" unless new_record?
+
+    if room.nil? || trainer.nil?
+      valid?
+      raise ActiveRecord::RecordInvalid.new(self)
+    end
+
+    room.with_lock do
+      trainer.with_lock do
+        save!
+      end
+    end
+  end
+
+  private
+
   def genre_must_be_valid
     errors.add(:genre, "Genre must be in `personal` or `group`") unless !genre || genre == "personal" || genre == "group"
   end
@@ -67,20 +84,5 @@ class Session < ApplicationRecord
 
   def personal_training_must_have_one_capacity
     errors.add(:capacity, "cant create a personal training session with more than 1 capacity") if genre == "personal" && capacity != 1
-  end
-
-  def save_with_room_and_trainer_lock!
-    raise ArgumentError, "Only new sessions can be saved with this method" unless new_record?
-
-    if room.nil? || trainer.nil?
-      valid?
-      raise ActiveRecord::RecordInvalid.new(self)
-    end
-
-    room.with_lock do
-      trainer.with_lock do
-        save!
-      end
-    end
   end
 end
