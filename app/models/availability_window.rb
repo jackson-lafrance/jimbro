@@ -21,11 +21,18 @@ class AvailabilityWindow < ApplicationRecord
   end
 
   def window_must_be_in_the_future
+    return if starts_at.nil?
+
     errors.add(:starts_at, "availability cant be in the past") if starts_at < Time.current
   end
 
   def save_with_trainer_lock!
     raise ArgumentError, "Only new availability windows can be saved with this method" unless new_record?
+
+    if trainer.nil?
+      valid?
+      raise ActiveRecord::RecordInvalid.new(self)
+    end
 
     trainer.with_lock do
       save!

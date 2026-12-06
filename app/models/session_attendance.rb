@@ -31,6 +31,11 @@ class SessionAttendance < ApplicationRecord
   def save_with_session_lock
     raise ArgumentError, "Only new attendances can be saved with this method" unless new_record?
 
+    if session.nil? || member.nil?
+      valid?
+      raise ActiveRecord::RecordInvalid.new(self)
+    end
+
     session.with_lock do
       member.with_lock do
         save!

@@ -36,6 +36,8 @@ class Session < ApplicationRecord
   end
 
   def session_must_be_in_the_future
+    return if starts_at.nil?
+
     errors.add(:starts_at, "session cant be in the past") if starts_at < Time.current
   end
 
@@ -69,6 +71,11 @@ class Session < ApplicationRecord
 
   def save_with_room_and_trainer_lock!
     raise ArgumentError, "Only new sessions can be saved with this method" unless new_record?
+
+    if room.nil? || trainer.nil?
+      valid?
+      raise ActiveRecord::RecordInvalid.new(self)
+    end
 
     room.with_lock do
       trainer.with_lock do
