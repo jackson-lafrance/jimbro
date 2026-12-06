@@ -3,7 +3,7 @@ class Session < ApplicationRecord
   belongs_to :trainer
   belongs_to :room
 
-  has_many :session_attendances
+  has_many :session_attendances, dependent: :destroy
   has_many :members, through: :session_attendances
 
   validates :capacity, numericality: { greater_than: 0 }

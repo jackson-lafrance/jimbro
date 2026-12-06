@@ -21,6 +21,18 @@ class SessionAttendance < ApplicationRecord
     end
   end
 
+  def cancel!
+    booked_session = session
+
+    booked_session.with_lock do
+      if booked_session.genre == "personal"
+        booked_session.destroy!
+      else
+        destroy!
+      end
+    end
+  end
+
   private
 
   def session_must_not_be_full
