@@ -17,7 +17,10 @@ Rails.application.routes.draw do
   delete "/logout", to: "authentication#destroy"
 
   get "/trainer", to: "trainer#show"
+  post "/trainer", to: "trainer#create"
+
   get "/admin", to: "admin#show"
+  post "/admin", to: "admin#create"
 
   get "/dashboard", to: "dashboard#show"
 

@@ -11,4 +11,18 @@ class AdminController < ApplicationController
     @rooms = Room.order(:name)
     @sessions = Session.includes(:room, :trainer).where("starts_at >= ?", Time.current).order(:starts_at)
   end
+
+  def create
+    @session = Sesssion.new(session_params)
+
+    unless @session.save_with_room_and_trainer_lock!
+      render :show, status: :unprocessable_content
+    end
+  end
+
+  private
+
+  def session_params
+    params.require(:sessions).permit(:starts_at, :ends_at, :capacity, :name, :genre)
+  end
 end

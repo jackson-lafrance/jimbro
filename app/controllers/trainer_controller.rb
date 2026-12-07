@@ -12,4 +12,18 @@ class TrainerController < ApplicationController
     @availability_windows = @trainer.availabilityWindows.where("ends_at > ?", now).order(:starts_at)
     @sessions = @trainer.sessions.includes(:room).where("starts_at >= ?", now).order(:starts_at)
   end
+
+  def create
+    @availability_window = AvailabilityWindow.new(availability_params)
+
+    unless @availability_window.save_with_trainer_lock!
+      render :show, status: :unprocessable_content
+    end
+  end
+
+  private
+
+  def availability_params
+    params.require(:availability_window).permit(:starts_at, :ends_at)
+  end
 end
