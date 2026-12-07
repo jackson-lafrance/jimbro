@@ -16,6 +16,9 @@ Rails.application.routes.draw do
   post "/login", to: "authentication#create"
   delete "/logout", to: "authentication#destroy"
 
+  get "/trainer", to: "trainer#show"
+  get "/admin", to: "admin#show"
+
   get "/dashboard", to: "dashboard#show"
 
   # Defines the root path route ("/")

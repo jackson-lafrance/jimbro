@@ -1,0 +1,58 @@
+<h1>Trainer dashboard</h1>
+
+<p>Welcome, <%= @trainer.name %></p>
+<p>Email: <%= @trainer.email %></p>
+
+<h2>Availability</h2>
+<% if @availability_windows.any? %>
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Starts at</th>
+        <th scope="col">Ends at</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @availability_windows.each do |window| %>
+        <tr>
+          <td><%= window.starts_at.to_fs(:long) %></td>
+          <td><%= window.ends_at.to_fs(:long) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <p>No current or upcoming availability.</p>
+<% end %>
+
+<h2>Upcoming sessions and classes</h2>
+<% if @sessions.any? %>
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Session</th>
+        <th scope="col">Type</th>
+        <th scope="col">Room</th>
+        <th scope="col">Starts at</th>
+        <th scope="col">Ends at</th>
+        <th scope="col">Capacity</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @sessions.each do |scheduled_session| %>
+        <tr>
+          <td><%= scheduled_session.name %></td>
+          <td><%= scheduled_session.genre.humanize %></td>
+          <td><%= scheduled_session.room.name %></td>
+          <td><%= scheduled_session.starts_at.to_fs(:long) %></td>
+          <td><%= scheduled_session.ends_at.to_fs(:long) %></td>
+          <td><%= scheduled_session.capacity %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <p>No upcoming sessions or classes.</p>
+<% end %>
+
+<%= button_to "Log out", logout_path, method: :delete %>
