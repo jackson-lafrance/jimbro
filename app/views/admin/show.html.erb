@@ -56,4 +56,53 @@
   <p>No upcoming room bookings or classes.</p>
 <% end %>
 
+<h2>Create a session</h2>
+
+<% if @session.errors.any? %>
+  <ul>
+    <% @session.errors.full_messages.each do |message| %>
+      <li><%= message %></li>
+    <% end %>
+  </ul>
+<% end %>
+
+<%= form_with model: @session, url: admin_path, data: { turbo: false } do |form| %>
+  <div>
+    <%= form.label :name %>
+    <%= form.text_field :name, required: true %>
+  </div>
+
+  <div>
+    <%= form.label :genre, "Type" %>
+    <%= form.select :genre, [["Personal", "personal"], ["Group", "group"]], { prompt: "Select a type" }, required: true %>
+  </div>
+
+  <div>
+    <%= form.label :trainer_id, "Trainer" %>
+    <%= form.collection_select :trainer_id, @trainers, :id, :name, { prompt: "Select a trainer" }, required: true %>
+  </div>
+
+  <div>
+    <%= form.label :room_id, "Room" %>
+    <%= form.collection_select :room_id, @rooms, :id, :name, { prompt: "Select a room" }, required: true %>
+  </div>
+
+  <div>
+    <%= form.label :starts_at %>
+    <%= form.datetime_local_field :starts_at, required: true %>
+  </div>
+
+  <div>
+    <%= form.label :ends_at %>
+    <%= form.datetime_local_field :ends_at, required: true %>
+  </div>
+
+  <div>
+    <%= form.label :capacity %>
+    <%= form.number_field :capacity, min: 1, required: true %>
+  </div>
+
+  <%= form.submit "Create session" %>
+<% end %>
+
 <%= button_to "Log out", logout_path, method: :delete %>

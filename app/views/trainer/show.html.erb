@@ -55,4 +55,28 @@
   <p>No upcoming sessions or classes.</p>
 <% end %>
 
+<h2>Add availability</h2>
+
+<% if @availability_window.errors.any? %>
+  <ul>
+    <% @availability_window.errors.full_messages.each do |message| %>
+      <li><%= message %></li>
+    <% end %>
+  </ul>
+<% end %>
+
+<%= form_with model: @availability_window, url: trainer_path, data: { turbo: false } do |form| %>
+  <div>
+    <%= form.label :starts_at %>
+    <%= form.datetime_local_field :starts_at, required: true %>
+  </div>
+
+  <div>
+    <%= form.label :ends_at %>
+    <%= form.datetime_local_field :ends_at, required: true %>
+  </div>
+
+  <%= form.submit "Add availability" %>
+<% end %>
+
 <%= button_to "Log out", logout_path, method: :delete %>

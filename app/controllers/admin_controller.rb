@@ -1,28 +1,37 @@
 class AdminController < ApplicationController
+  before_action :require_admin
+
   def show
-    @admin = Admin.find_by(id: session[:admin_id])
-
-    unless @admin
-      reset_session
-      redirect_to login_path, alert: "Please log in as an admin first"
-      return
-    end
-
-    @rooms = Room.order(:name)
-    @sessions = Session.includes(:room, :trainer).where("starts_at >= ?", Time.current).order(:starts_at)
+    @session = Session.new
+    load_dashboard
   end
 
   def create
-    @session = Sesssion.new(session_params)
-
-    unless @session.save_with_room_and_trainer_lock!
-      render :show, status: :unprocessable_content
-    end
+    @session = @admin.sessions.build(session_params)
+    @session.save_with_room_and_trainer_lock!
+    redirect_to admin_path, status: :see_other
+  rescue ActiveRecord::RecordInvalid
+    load_dashboard
+    render :show, status: :unprocessable_content
   end
 
   private
 
+  def require_admin
+    @admin = Admin.find_by(id: session[:admin_id])
+    return if @admin
+
+    reset_session
+    redirect_to login_path, alert: "Please log in as an admin first"
+  end
+
+  def load_dashboard
+    @rooms = Room.order(:name)
+    @trainers = Trainer.order(:name)
+    @sessions = Session.includes(:room, :trainer).where("starts_at >= ?", Time.current).order(:starts_at)
+  end
+
   def session_params
-    params.require(:sessions).permit(:starts_at, :ends_at, :capacity, :name, :genre)
+    params.require(:session).permit(:starts_at, :ends_at, :capacity, :name, :genre, :room_id, :trainer_id)
   end
 end
