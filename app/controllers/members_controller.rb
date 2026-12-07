@@ -16,6 +16,8 @@ class MembersController < ApplicationController
   private
 
   def member_params
-    params.require(:member).permit(:name, :email, :dob, :password, :password_confirmation)
+    params.require(:member).permit(
+      :name, :email, :dob, :gender, :phone, :height, :weight, :password, :password_confirmation
+    )
   end
 end

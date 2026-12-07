@@ -1,0 +1,29 @@
+<h1>Dashboard</h1>
+
+<p>Welcome, <%= @member.name %></p>
+
+<h2>Profile</h2>
+<dl>
+  <dt>Email</dt>
+  <dd><%= @member.email %></dd>
+
+  <dt>Date of birth</dt>
+  <dd><%= @member.dob %></dd>
+
+  <dt>Gender</dt>
+  <dd><%= @member.gender.presence || "Not provided" %></dd>
+
+  <dt>Phone</dt>
+  <dd><%= @member.phone.presence || "Not provided" %></dd>
+</dl>
+
+<h2>Health metrics</h2>
+<dl>
+  <dt>Height (cm)</dt>
+  <dd><%= @member.height&.to_s("F") || "Not provided" %></dd>
+
+  <dt>Weight (kg)</dt>
+  <dd><%= @member.weight&.to_s("F") || "Not provided" %></dd>
+</dl>
+
+<%= button_to "Log out", logout_path, method: :delete %>
