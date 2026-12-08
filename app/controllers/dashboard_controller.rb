@@ -71,13 +71,15 @@ class DashboardController < ApplicationController
   end
 
   def load_dashboard
-    @availability_windows = AvailabilityWindow.includes(:trainer).where("ends_at > ?", Time.current).order(:starts_at)
+    now = Time.current
+    @dashboard_summary = MemberDashboardSummary.find(@member.id)
+    @availability_windows = AvailabilityWindow.includes(:trainer).where("ends_at > ?", now).order(:starts_at)
     @selected_window = @availability_windows.find_by(id: params[:availability_window_id])
     @slots = @selected_window ? available_pt_slots(@selected_window) : []
 
     @joined_session_ids = @member.session_attendances.pluck(:session_id)
     @sessions = Session.where(genre: "group").or(Session.where(id: @joined_session_ids))
-      .includes(:room, :trainer).where("starts_at >= ?", Time.current).order(:starts_at)
+      .includes(:room, :trainer).where("starts_at >= ?", now).order(:starts_at)
     @attendance_counts = SessionAttendance.where(session_id: @sessions.select(:id)).group(:session_id).count
   end
 

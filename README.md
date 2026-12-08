@@ -1,24 +1,45 @@
-# README
+# Jimbro
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+I built this for the COMP 3005 Health and Fitness Club project using Ruby on Rails and PostgreSQL
 
-Things you may want to cover:
+Members can register and book personal training and join or leave group classes
+Trainers can set availability and see their upcoming sessions
+Admins can create and cancel group classes
 
-* Ruby version
+## Running it
 
-* System dependencies
+`psql` and `pg_dump` doit etre on votre PATH
+With Homebrew:
 
-* Configuration
+```sh
+export PATH="$(brew --prefix postgresql@15)/bin:$PATH"
+bundle install
+bin/rails db:prepare
+bin/rails server
+```
 
-* Database creation
+Open http://localhost:3000.
 
-* Database initialization
+The first setup loads demo data and to reset it later run `bin/rails db:seed`.
 
-* How to run the test suite
+Demo accounts all use `password123`:
 
-* Services (job queues, cache servers, search engines, etc.)
+- Member: `member1@example.com`
+- Trainer: `trainer1@example.com`
+- Admin: `admin1@example.com`
 
-* Deployment instructions
+## Database
 
-* ...
+Active Record maps the Ruby models to database tables and handles most queries
+Members and sessions connect through `session_attendances` so a member can join multiple sessions and a session can have multiple members
+
+Rails checks trainer availability and room capacity and overlapping bookings
+A PostgreSQL trigger rejects enrollments when a session is full even if u try and direct SQL insert
+A unique index on member_id n session_id stops a member from joining the same session twice
+The member_dashboard_summaries view counts each member's past group classes and upcoming booked sessions
+
+The schema is in `db/structure.sql` insteda of `db/schema.rb` so the view and trigger are actually kept when you rebuild the database
+
+## Scope
+
+There is no profile editing, health history, goal tracking, billing, or equipment management since I didn't select these functions

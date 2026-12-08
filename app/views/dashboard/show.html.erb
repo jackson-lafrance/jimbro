@@ -43,6 +43,15 @@
   <dd><%= @member.weight&.to_s("F") || "Not provided" %></dd>
 </dl>
 
+<h2>Session summary</h2>
+<dl>
+  <dt>Past group classes</dt>
+  <dd><%= @dashboard_summary.past_group_classes %></dd>
+
+  <dt>Upcoming booked sessions</dt>
+  <dd><%= @dashboard_summary.upcoming_sessions %></dd>
+</dl>
+
 <h2>Personal training availability</h2>
 <p>60 mins training sessions. To reschedule, cancel your booking and book another time.</p>
 
