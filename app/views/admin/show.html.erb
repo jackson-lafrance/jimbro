@@ -2,6 +2,14 @@
 
 <p>Welcome, <%= @admin.email %></p>
 
+<% if notice %>
+  <p role="status"><%= notice %></p>
+<% end %>
+
+<% if alert %>
+  <p role="alert"><%= alert %></p>
+<% end %>
+
 <h2>Rooms</h2>
 <% if @rooms.any? %>
   <table>
@@ -36,6 +44,7 @@
         <th scope="col">Starts at</th>
         <th scope="col">Ends at</th>
         <th scope="col">Capacity</th>
+        <th scope="col">Actions</th>
       </tr>
     </thead>
     <tbody>
@@ -48,6 +57,11 @@
           <td><%= scheduled_session.starts_at.to_fs(:long) %></td>
           <td><%= scheduled_session.ends_at.to_fs(:long) %></td>
           <td><%= scheduled_session.capacity %></td>
+          <td>
+            <% if scheduled_session.genre == "group" %>
+              <%= button_to "Cancel class", cancel_group_class_path(scheduled_session), method: :delete %>
+            <% end %>
+          </td>
         </tr>
       <% end %>
     </tbody>

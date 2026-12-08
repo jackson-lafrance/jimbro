@@ -3,6 +3,14 @@
 <p>Welcome, <%= @trainer.name %></p>
 <p>Email: <%= @trainer.email %></p>
 
+<% if notice %>
+  <p role="status"><%= notice %></p>
+<% end %>
+
+<% if alert %>
+  <p role="alert"><%= alert %></p>
+<% end %>
+
 <h2>Availability</h2>
 <% if @availability_windows.any? %>
   <table>
@@ -10,6 +18,7 @@
       <tr>
         <th scope="col">Starts at</th>
         <th scope="col">Ends at</th>
+        <th scope="col">Actions</th>
       </tr>
     </thead>
     <tbody>
@@ -17,6 +26,7 @@
         <tr>
           <td><%= window.starts_at.to_fs(:long) %></td>
           <td><%= window.ends_at.to_fs(:long) %></td>
+          <td><%= button_to "Cancel availability", cancel_availability_path(window), method: :delete %></td>
         </tr>
       <% end %>
     </tbody>

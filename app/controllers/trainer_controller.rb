@@ -15,6 +15,14 @@ class TrainerController < ApplicationController
     render :show, status: :unprocessable_content
   end
 
+  def destroy
+    window = @trainer.availabilityWindows.find(params[:id])
+    window.try_delete_with_trainer_lock
+    redirect_to trainer_path, notice: "Availability cancelled.", status: :see_other
+  rescue ActiveRecord::RecordNotDestroyed => error
+    redirect_to trainer_path, alert: error.record.errors.full_messages.to_sentence, status: :see_other
+  end
+
   private
 
   def require_trainer

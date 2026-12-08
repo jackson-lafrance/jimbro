@@ -15,6 +15,16 @@ class AdminController < ApplicationController
     render :show, status: :unprocessable_content
   end
 
+  def destroy
+    scheduled_session = Session.where(genre: "group").find(params[:id])
+    scheduled_session.with_lock do
+      scheduled_session.destroy!
+    end
+    redirect_to admin_path, notice: "Group class cancelled.", status: :see_other
+  rescue ActiveRecord::RecordNotDestroyed => error
+    redirect_to admin_path, alert: error.record.errors.full_messages.to_sentence, status: :see_other
+  end
+
   private
 
   def require_admin

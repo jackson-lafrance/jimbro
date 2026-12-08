@@ -18,12 +18,15 @@ Rails.application.routes.draw do
 
   get "/trainer", to: "trainer#show"
   post "/trainer", to: "trainer#create"
+  delete "/trainer/availability/:id", to: "trainer#destroy", as: :cancel_availability
 
   get "/admin", to: "admin#show"
   post "/admin", to: "admin#create"
+  delete "/admin/classes/:id", to: "admin#destroy", as: :cancel_group_class
 
   get "/dashboard", to: "dashboard#show"
   post "/dashboard", to: "dashboard#create"
+  delete "/dashboard/sessions/:session_id", to: "dashboard#destroy", as: :cancel_registration
   post "/dashboard/personal-training", to: "dashboard#book", as: :book_personal_training
 
   # Defines the root path route ("/")

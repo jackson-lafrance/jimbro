@@ -44,7 +44,7 @@
 </dl>
 
 <h2>Personal training availability</h2>
-<p>60 mins training sessions</p>
+<p>60 mins training sessions. To reschedule, cancel your booking and book another time.</p>
 
 <% if @availability_windows.any? %>
   <%= form_with url: dashboard_path, method: :get do %>
@@ -132,7 +132,8 @@
           <td><%= spots_remaining %></td>
           <td>
             <% if @joined_session_ids.include?(scheduled_session.id) %>
-              Joined
+              <%= button_to scheduled_session.genre == "personal" ? "Cancel personal training" : "Leave class",
+                cancel_registration_path(scheduled_session.id), method: :delete %>
             <% elsif spots_remaining <= 0 %>
               Full
             <% else %>

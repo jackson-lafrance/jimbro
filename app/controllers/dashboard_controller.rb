@@ -15,6 +15,16 @@ class DashboardController < ApplicationController
     render :show, status: :unprocessable_content
   end
 
+  def destroy
+    attendance = @member.session_attendances.find_by!(session_id: params[:session_id])
+    personal_training = attendance.session.genre == "personal"
+    attendance.cancel!
+    message = personal_training ? "Personal training cancelled. You can book another time below." : "You left the group class."
+    redirect_to dashboard_path, notice: message, status: :see_other
+  rescue ActiveRecord::RecordNotDestroyed => error
+    redirect_to dashboard_path, alert: error.record.errors.full_messages.to_sentence, status: :see_other
+  end
+
   def book
     window = AvailabilityWindow.find(params[:availability_window_id])
     slot = available_pt_slots(window).find do |candidate|
