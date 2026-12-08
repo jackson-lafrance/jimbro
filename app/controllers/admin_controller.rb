@@ -2,12 +2,12 @@ class AdminController < ApplicationController
   before_action :require_admin
 
   def show
-    @session = Session.new
+    @session = Session.new(genre: "group")
     load_dashboard
   end
 
   def create
-    @session = @admin.sessions.build(session_params)
+    @session = @admin.sessions.build(session_params.merge(genre: "group"))
     @session.save_with_room_and_trainer_lock!
     redirect_to admin_path, status: :see_other
   rescue ActiveRecord::RecordInvalid
@@ -32,6 +32,6 @@ class AdminController < ApplicationController
   end
 
   def session_params
-    params.require(:session).permit(:starts_at, :ends_at, :capacity, :name, :genre, :room_id, :trainer_id)
+    params.require(:session).permit(:starts_at, :ends_at, :capacity, :name, :room_id, :trainer_id)
   end
 end

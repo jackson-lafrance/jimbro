@@ -56,7 +56,7 @@
   <p>No upcoming room bookings or classes.</p>
 <% end %>
 
-<h2>Create a session</h2>
+<h2>Create a group class</h2>
 
 <% if @session.errors.any? %>
   <ul>
@@ -70,11 +70,6 @@
   <div>
     <%= form.label :name %>
     <%= form.text_field :name, required: true %>
-  </div>
-
-  <div>
-    <%= form.label :genre, "Type" %>
-    <%= form.select :genre, [["Personal", "personal"], ["Group", "group"]], { prompt: "Select a type" }, required: true %>
   </div>
 
   <div>
@@ -102,7 +97,7 @@
     <%= form.number_field :capacity, min: 1, required: true %>
   </div>
 
-  <%= form.submit "Create session" %>
+  <%= form.submit "Create group class" %>
 <% end %>
 
 <%= button_to "Log out", logout_path, method: :delete %>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_022836) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_023000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -69,7 +69,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_022836) do
     t.integer "capacity", null: false
     t.string "genre", null: false
     t.string "name", null: false
-    t.bigint "admin_id", null: false
+    t.bigint "admin_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "trainer_id", null: false
@@ -81,7 +81,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_022836) do
     t.index ["trainer_id"], name: "index_sessions_on_trainer_id"
     t.check_constraint "capacity > 0", name: "sessions_positive_capacity"
     t.check_constraint "ends_at > starts_at", name: "sessions_valid_interval"
-    t.check_constraint "genre::text = ANY (ARRAY['personal'::character varying, 'group'::character varying]::text[])", name: "sessions_valid_genre"
+    t.check_constraint "genre::text <> 'group'::text OR admin_id IS NOT NULL", name: "sessions_group_requires_admin"
+    t.check_constraint "genre::text = ANY (ARRAY['personal'::character varying::text, 'group'::character varying::text])", name: "sessions_valid_genre"
   end
 
   create_table "trainers", force: :cascade do |t|

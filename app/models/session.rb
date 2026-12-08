@@ -1,5 +1,5 @@
 class Session < ApplicationRecord
-  belongs_to :admin
+  belongs_to :admin, optional: true
   belongs_to :trainer
   belongs_to :room
 
@@ -9,6 +9,7 @@ class Session < ApplicationRecord
   validates :capacity, numericality: { greater_than: 0 }
   validates :name, presence: true
   validates :genre, presence: true
+  validates :admin, presence: true, if: -> { genre == "group" }
   validates :starts_at, :ends_at, presence: true
 
   validate :genre_must_be_valid
