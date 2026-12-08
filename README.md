@@ -2,6 +2,8 @@
 
 https://www.youtube.com/watch?v=qFcEPoLem3Y
 
+This is my readme and report
+
 I built this for the COMP 3005 Health and Fitness Club project using Ruby on Rails and PostgreSQL
 
 Members can register and book personal training and join or leave group classes
