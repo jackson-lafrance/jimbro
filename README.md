@@ -2,6 +2,8 @@
 
 https://www.youtube.com/watch?v=qFcEPoLem3Y
 
+[finalbosserd.pdf](https://github.com/user-attachments/files/36066582/finalbosserd.pdf)
+
 This is my readme and report
 
 I built this for the COMP 3005 Health and Fitness Club project using Ruby on Rails and PostgreSQL
