@@ -23,6 +23,7 @@ Rails.application.routes.draw do
   post "/admin", to: "admin#create"
 
   get "/dashboard", to: "dashboard#show"
+  post "/dashboard", to: "dashboard#create"
 
   # Defines the root path route ("/")
   root "authentication#new"
