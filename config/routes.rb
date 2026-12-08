@@ -24,6 +24,7 @@ Rails.application.routes.draw do
 
   get "/dashboard", to: "dashboard#show"
   post "/dashboard", to: "dashboard#create"
+  post "/dashboard/personal-training", to: "dashboard#book", as: :book_personal_training
 
   # Defines the root path route ("/")
   root "authentication#new"

@@ -2,6 +2,23 @@
 
 <p>Welcome, <%= @member.name %></p>
 
+<% if notice %>
+  <p role="status"><%= notice %></p>
+<% end %>
+
+<% if alert %>
+  <p role="alert"><%= alert %></p>
+<% end %>
+
+<% dashboard_errors = @booking_errors || @attendance&.errors&.full_messages || [] %>
+<% if dashboard_errors.any? %>
+  <ul role="alert">
+    <% dashboard_errors.each do |message| %>
+      <li><%= message %></li>
+    <% end %>
+  </ul>
+<% end %>
+
 <h2>Profile</h2>
 <dl>
   <dt>Email</dt>
@@ -26,19 +43,67 @@
   <dd><%= @member.weight&.to_s("F") || "Not provided" %></dd>
 </dl>
 
-<h2>Upcoming sessions</h2>
+<h2>Personal training availability</h2>
+<p>60 mins training sessions</p>
 
-<% if notice %>
-  <p role="status"><%= notice %></p>
-<% end %>
+<% if @availability_windows.any? %>
+  <%= form_with url: dashboard_path, method: :get do %>
+    <%= label_tag :availability_window_id, "Trainer and availability" %>
+    <%= select_tag :availability_window_id,
+      options_for_select(
+        @availability_windows.map do |window|
+          ["#{window.trainer.name} — #{window.starts_at.to_fs(:long)} to #{window.ends_at.to_fs(:long)}", window.id]
+        end,
+        @selected_window&.id
+      ),
+      prompt: "Choose availability",
+      required: true %>
+    <%= submit_tag "Show available slots" %>
+  <% end %>
 
-<% if @attendance&.errors&.any? %>
-  <ul role="alert">
-    <% @attendance.errors.full_messages.each do |message| %>
-      <li><%= message %></li>
+  <% if @selected_window %>
+    <h3>Available slots with <%= @selected_window.trainer.name %></h3>
+
+    <% if @slots.any? %>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Starts at</th>
+            <th scope="col">Ends at</th>
+            <th scope="col">Available rooms</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @slots.each_with_index do |slot, index| %>
+            <tr>
+              <td><%= slot[:starts_at].to_fs(:long) %></td>
+              <td><%= slot[:ends_at].to_fs(:long) %></td>
+              <td>
+                <%= form_with url: book_personal_training_path, method: :post do %>
+                  <%= hidden_field_tag :availability_window_id, @selected_window.id %>
+                  <%= hidden_field_tag :starts_at, slot[:starts_at].iso8601 %>
+                  <%= label_tag "pt_room_#{index}", "Room" %>
+                  <%= select_tag :room_id,
+                    options_from_collection_for_select(slot[:rooms], :id, :name),
+                    id: "pt_room_#{index}", required: true %>
+                  <%= submit_tag "Book" %>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <p>All booked up for this shift!</p>
     <% end %>
-  </ul>
+  <% else %>
+    <p>Select availability above to see available slots</p>
+  <% end %>
+<% else %>
+  <p>but nobody came.</p>
 <% end %>
+
+<h2>Upcoming sessions</h2>
 
 <% if @sessions.any? %>
   <table>
